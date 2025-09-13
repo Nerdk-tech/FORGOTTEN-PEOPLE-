@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Forgotten People — Dami</title>
+
+  <!-- Google fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --accent: #e9e6df;
+      --muted: rgba(233,230,223,0.14);
+      --glass: rgba(0,0,0,0.45);
+    }
+
+    html,body{
+      height:100%;
+      margin:0;
+      font-family: "Roboto", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: #000;
+      color: var(--accent);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    /* moving background using your image */
+    .bg{
+      position:fixed;
+      inset:0;
+      background-image: url("https://files.catbox.moe/2qszxt.png");
+      background-size: 160% auto; /* large so panning visible */
+      background-repeat: no-repeat;
+      background-position: 50% 50%;
+      z-index:0;
+      filter: grayscale(100%) contrast(1.05) brightness(0.5);
+      animation: pan 40s linear infinite;
+      transform-origin:center;
+    }
+
+    @keyframes pan{
+      0%   { background-position: 30% 40%; transform: scale(1); }
+      50%  { background-position: 70% 60%; transform: scale(1.03); }
+      100% { background-position: 30% 40%; transform: scale(1); }
+    }
+
+    /* subtle grain overlay */
+    .grain {
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: 3px 3px;
+      mix-blend-mode: screen;
+      opacity: 0.12;
+      z-index:1;
+      pointer-events:none;
+    }
+
+    /* watermark / movie-title style */
+    .watermark {
+      position: fixed;
+      left: 50%;
+      top: 18%;
+      transform: translateX(-50%);
+      font-family: "Playfair Display", serif;
+      font-weight:900;
+      letter-spacing: 6px;
+      font-size: clamp(34px, 6vw, 96px);
+      color: rgba(233,230,223,0.92);
+      text-align:center;
+      text-shadow: 0 6px 30px rgba(0,0,0,0.6);
+      z-index:2;
+      pointer-events:none;
+      mix-blend-mode:normal;
+    }
+
+    /* main container */
+    .wrap{
+      position:relative;
+      z-index:3;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding: 32px;
+      box-sizing:border-box;
+      text-align:center;
+    }
+
+    .card{
+      width: min(980px, 94%);
+      background: linear-gradient(180deg, rgba(0,0,0,0.35), rgba(0,0,0,0.6));
+      border-radius: 14px;
+      padding: clamp(20px, 4vw, 48px);
+      box-shadow: 0 10px 40px rgba(0,0,0,0.7);
+      backdrop-filter: blur(6px) saturate(1.1);
+      border: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .intro {
+      color: var(--accent);
+      font-weight:300;
+      margin-bottom: 18px;
+    }
+
+    .cta {
+      display:inline-flex;
+      gap:12px;
+      align-items:center;
+      justify-content:center;
+      margin-top: 14px;
+      flex-wrap:wrap;
+    }
+
+    .link-btn {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid rgba(233,230,223,0.12);
+      padding: 10px 18px;
+      border-radius: 8px;
+      cursor:pointer;
+      font-weight:700;
+      letter-spacing: 1px;
+      transition: all .18s ease;
+    }
+
+    .link-btn:hover{
+      transform: translateY(-3px);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+      border-color: rgba(233,230,223,0.26);
+    }
+
+    /* hidden writeup */
+    .writeup {
+      margin-top: 20px;
+      display:none;
+      text-align:left;
+      color: var(--accent);
+      line-height:1.65;
+      max-height: 65vh;
+      overflow:auto;
+      padding-right:10px;
+      font-size: clamp(15px, 1.6vw, 18px);
+    }
+
+    .byline {
+      margin-top: 20px;
+      font-family: "Playfair Display", serif;
+      font-weight:700;
+      font-size: clamp(13px, 1.6vw, 18px);
+      color: rgba(233,230,223,0.88);
+    }
+
+    footer{
+      margin-top:22px;
+      color: rgba(233,230,223,0.6);
+      font-size: 13px;
+      text-align:center;
+    }
+
+    /* modal-like input area */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index: 10;
+    }
+
+    .prompt {
+      width: min(420px, 92%);
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.7);
+      border: 1px solid rgba(255,255,255,0.04);
+      color: var(--accent);
+      text-align:center;
+    }
+
+    .prompt h3 {
+      margin: 0 0 10px 0;
+      font-family: "Playfair Display", serif;
+      font-size:20px;
+      letter-spacing:1px;
+    }
+
+    .prompt p { margin:0 0 14px 0; font-size:14px; color: rgba(233,230,223,0.88); }
+
+    .prompt input {
+      width:100%;
+      padding: 10px 12px;
+      border-radius:8px;
+      border: 1px solid rgba(255,255,255,0.06);
+      background: rgba(255,255,255,0.02);
+      color: var(--accent);
+      font-size:15px;
+      outline:none;
+      margin-bottom:12px;
+    }
+
+    .prompt .row {
+      display:flex;
+      gap:10px;
+      justify-content:center;
+    }
+
+    .btn {
+      padding:10px 14px;
+      border-radius:8px;
+      cursor:pointer;
+      border: none;
+      font-weight:700;
+    }
+
+    .btn.primary{
+      background: linear-gradient(90deg, rgba(220,180,135,0.18), rgba(220,180,135,0.06));
+      color: var(--accent);
+      border: 1px solid rgba(233,230,223,0.12);
+    }
+
+    .btn.ghost{
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.06);
+      color: rgba(233,230,223,0.85);
+    }
+
+    /* small screen tweaks */
+    @media (max-width:520px){
+      .watermark { top:12%; font-size: clamp(24px, 10vw, 48px); letter-spacing:3px; }
+      .card { padding: 18px; }
+    }
+
+    /* reveal animation */
+    .reveal {
+      animation: fadeInUp .6s ease both;
+    }
+
+    @keyframes fadeInUp{
+      from { opacity:0; transform: translateY(10px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+
+    /* scrollbar for writeup (subtle) */
+    .writeup::-webkit-scrollbar{ width:8px; }
+    .writeup::-webkit-scrollbar-thumb{ background: rgba(255,255,255,0.06); border-radius: 8px; }
+  </style>
+</head>
+<body>
+
+  <div class="bg" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div class="watermark">FORGOTTEN PEOPLE</div>
+
+  <div class="wrap">
+    <div class="card" role="main" aria-labelledby="main-title">
+      <h1 id="main-title" style="font-family:'Playfair Display', serif; margin:0 0 8px 0; font-size: clamp(20px, 3.2vw, 40px);">
+        A writing from Dami
+      </h1>
+
+      <p class="intro">A dark, honest account. Tap the button below, tell me your name — the words will reveal themselves only for you.</p>
+
+      <div class="cta">
+        <button class="link-btn" id="openPrompt" aria-haspopup="dialog">Open the writeup</button>
+        <button class="link-btn" id="viewSample" title="Preview without unlocking">Preview excerpt</button>
+      </div>
+
+      <div class="writeup" id="writeup" tabindex="0" aria-live="polite">
+        <!-- Filled by JS after name entry -->
+      </div>
+
+      <div class="byline" id="byline" style="display:none;">— Dami</div>
+
+      <footer>©Dami†</footer>
+    </div>
+  </div>
+
+  <!-- overlay prompt -->
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="promptTitle">
+    <div class="prompt" role="document">
+      <h3 id="promptTitle">Welcome.</h3>
+      <p>Write your name to access the write up</p>
+      <label for="visitorName" style="display:none">Your name</label>
+      <input id="visitorName" name="visitorName" placeholder="Type your name..." autocomplete="name" />
+      <div class="row">
+        <button class="btn primary" id="submitName">Enter</button>
+        <button class="btn ghost" id="cancelPrompt">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Elements
+    const openBtn = document.getElementById('openPrompt');
+    const overlay = document.getElementById('overlay');
+    const submitBtn = document.getElementById('submitName');
+    const cancelBtn = document.getElementById('cancelPrompt');
+    const input = document.getElementById('visitorName');
+    const writeupEl = document.getElementById('writeup');
+    const byline = document.getElementById('byline');
+    const viewSample = document.getElementById('viewSample');
+
+    // Example long poetic writeup generator
+    function generateWriteup(name) {
+      // Escape user input lightly to avoid HTML injection
+      const safeName = String(name || '').replace(/[&<>"']/g, function(m){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]; });
+
+      return `
+        <h2 style="font-family:'Playfair Display', serif; margin:0 0 10px 0; font-size:20px;">
+          For ${safeName || 'you who opened this door'}
+        </h2>
+
+        <p>
+          I was five when they carved a hollow into my small world. The first slice was the quiet of a father gone—gone before I had words to fit the weight of him.
+          I remember the smell of his coat, the ghost of his laugh that the house kept replaying long after he left. That absence became a language I learned to speak.
+        </p>
+
+        <p>
+          Bob Izua—the name hangs like a stone. He is the man who broke my uncle into pieces the world pretended it couldn't see.
+          Somewhere the sky swallowed the sound of justice and left us with the slow, bitter ache of unanswered questions.
+        </p>
+
+        <p>
+          My grand aunt and grand uncle—murdered. Two more lives turned into a rumor of grief. Their photographs are fingerprints on my memory; I trace them when the nights get cold.
+          I carry the small, private complicity of a child who keeps expecting them to walk through the door.
+        </p>
+
+        <p>
+          There was a man I called father by choice, not blood. He was soft with stories, and he taught me how to tie shoes and how to stare at the stars until my chest felt empty and full all at once.
+          Sickness took him like a thief at midnight. I learned then that helplessness is its own kind of violence.
+        </p>
+
+        <p>
+          My childhood friend—the one who rescued me when I was five, who built forts of hope with me and laughed like tomorrow would never come—she was poisoned.
+          She saved me once and the world repaid that saving by stealing her light. She left with the smallest, cruelest punctuation: a heartbroken silence and a single line in a police report.
+          She should have had decades ahead of her. Instead I keep her in a hollow place where memory becomes ritual: I say her name and the pain sharpens, and then dulls a little each time I speak.
+          💔
+        </p>
+
+        <p>
+          They called me nonchalant like it was a compliment. They didn't know the armor it cost—how many nights I hollowed myself out and stitched the edges tight to keep the rest of the world from bleeding me dry.
+          Fear means nothing to someone who has watched so many things die. Fear was a lesson I failed to learn because grief taught me another: to keep going.
+        </p>
+
+        <p>
+          I look after my family because they are everything left. My mother is the rhythm of my life; my grandmother keeps the old songs alive when the radio is broken. I love them like a prayer that must be said every day.
+          When I cook, I fold the lost into salt and pepper and soft heat. When I laugh, I hide the way echoes arrive a beat late.
+        </p>
+
+        <p>
+          Sometimes, late, I let the darkness in and speak aloud to those who have gone. I tell them about the world they missed: the city lights that still don't make sense, the small betrayals and the small kindnesses. I tell them their names and how they are still necessary to me.
+        </p>
+
+        <p>
+          This is not a claim of being brave. It is a map of how I learned to move without a shore beneath my feet. I have been poisoned by grief, sharpened by loss, hollowed and refilled with a strange resolve.
+          I keep walking because there is no other place to stand.
+        </p>
+
+        <p>
+          If you read this and feel the cold of it, know this: I am still here. Scarred, yes. Hardened, maybe. Human, absolutely.
+          I do not forgive what they did. I do not forget. And yet the everyday things—cooking, a tired joke with my mom, folding the blanket for my grandma—become small rebellions against the dark.
+        </p>
+
+        <p style="margin-top:12px; font-weight:700;">
+          They took names. They tried to make us disappear. But names are stubborn. I say them now until they are louder than the silence that tried to bury them.
+        </p>
+
+        <p style="opacity:0.9; margin-top:8px; font-size:13px;">
+          For Bob Izua, for the ones the world labeled as gone, for the father I lost young, for the uncle, the grand aunt and uncle, the man taken by sickness, and the friend who saved me and was stolen back by poison—these words are a small light in a weathered sky.
+        </p>
+
+        <p style="margin-top:14px; font-style:italic; color:rgba(233,230,223,0.85);">
+          I am nonchalant not because I am cold, but because the world taught me to carry fire quietly. I fear little now, because I have learned how to be fierce for the ones who cannot speak.
+        </p>
+
+        <p style="margin-top:18px; font-weight:600; font-size:15px;">
+          — With love and rage, Dami
+        </p>
+      `;
+    }
+
+    // show overlay
+    openBtn.addEventListener('click', () => {
+      overlay.style.display = 'flex';
+      input.value = '';
+      setTimeout(()=> input.focus(), 120);
+    });
+
+    // cancel
+    cancelBtn.addEventListener('click', () => {
+      overlay.style.display = 'none';
+    });
+
+    // submit
+    submitBtn.addEventListener('click', () => {
+      const name = input.value.trim();
+      if (!name) {
+        input.focus();
+        input.setAttribute('placeholder', 'Please type your name...');
+        return;
+      }
+      showWriteup(name);
+      overlay.style.display = 'none';
+    });
+
+    // press Enter to submit
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        submitBtn.click();
+      }
+    });
+
+    // Show writeup function
+    function showWriteup(name){
+      writeupEl.innerHTML = generateWriteup(name);
+      writeupEl.style.display = 'block';
+      writeupEl.classList.add('reveal');
+      byline.style.display = 'block';
+      // small focus for accessibility
+      setTimeout(()=> writeupEl.focus(), 300);
+      // Optionally, add a subtle scroll to reveal
+      writeupEl.scrollIntoView({behavior:'smooth', block:'center'});
+    }
+
+    // preview excerpt without unlocking (sample)
+    viewSample.addEventListener('click', () => {
+      const sample = `
+        <p><em>Excerpt:</em> I was five when they carved a hollow into my small world. The first slice was the quiet of a father gone—gone before I had words to fit the weight of him.</p>
+        <p style="opacity:0.9; font-style:italic;">Tap "Open the writeup" and write your name to read the full piece.</p>
+      `;
+      writeupEl.innerHTML = sample;
+      writeupEl.style.display = 'block';
+      writeupEl.classList.add('reveal');
+    });
+
+    // close overlay by clicking the backdrop
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) overlay.style.display = 'none';
+    });
+
+    // Accessibility: allow ESC to close overlay
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && overlay.style.display === 'flex') {
+        overlay.style.display = 'none';
+      }
+    });
+  </script>
+
+</body>
+</html>
